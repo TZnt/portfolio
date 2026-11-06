@@ -66,7 +66,11 @@ function initFlow(canvas) {
     void main() {
       vec2 uv = gl_FragCoord.xy / u_resolution.xy;
       // le motif garde ses proportions quel que soit l'écran
-      vec2 st = vec2(uv.x * u_resolution.x / u_resolution.y, uv.y) * ${isSmall ? "2.2" : "2.8"};
+      // sur mobile (portrait), on normalise sur le grand côté pour voir autant de motif que sur ordinateur
+      vec2 ratio = u_resolution.x > u_resolution.y
+        ? vec2(u_resolution.x / u_resolution.y, 1.0)
+        : vec2(1.0, u_resolution.y / u_resolution.x);
+      vec2 st = uv * ratio * ${isSmall ? "2.4" : "2.8"};
       st.y += u_scroll * 0.9;                       // le scroll fait glisser le flux
       vec2 m = (u_mouse - 0.5) * 1.6;               // la souris infléchit la déformation
 
@@ -91,7 +95,7 @@ function initFlow(canvas) {
       color = mix(color, ink, clamp(r.x - 0.35, 0.0, 1.0) * 0.7);
 
       float k = clamp(f * f * f + 0.6 * f * f + 0.5 * f, 0.0, 1.0);
-            gl_FragColor = vec4(mix(bg, color, k * 0.75), 1.0);
+            gl_FragColor = vec4(mix(bg, color, k * ${isSmall ? "0.95" : "0.75"}), 1.0);
     }
   `;
 
